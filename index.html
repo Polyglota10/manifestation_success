@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Scholarly Abundance Affirmation Deck</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<style>
+  :root {
+    --bg-top: #f4e8d8;
+    --bg-bottom: #e2d3c0;
+    --card-bg: #fdf7ee;
+    --card-edge: #e0c9a8;
+    --ink: #3e2c1b;
+    --ink-soft: #7a5a3c;
+    --accent: #b78139;
+    --accent-soft: #e2b179;
+    --shadow: rgba(83, 54, 28, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background:
+      radial-gradient(circle at top, #f8efe4, #e6d5c0 60%),
+      linear-gradient(to bottom, #e6d5c0, #d7c3aa);
+    font-family: system-ui, -apple-system, "Segoe UI", serif;
+    color: var(--ink);
+  }
+
+  .desk-grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.25;
+    background-image:
+      linear-gradient(135deg, rgba(255,255,255,0.05) 25%, transparent 25%),
+      linear-gradient(225deg, rgba(0,0,0,0.04) 25%, transparent 25%);
+    background-size: 16px 16px;
+    mix-blend-mode: multiply;
+  }
+
+  .widget {
+    position: relative;
+    z-index: 1;
+    width: min(560px, 100%);
+    background: linear-gradient(to right, #f7ecdd, #f3e3d0);
+    border-radius: 22px;
+    padding: 1.1rem 1.25rem 1.4rem;
+    border: 1px solid rgba(163, 122, 77, 0.7);
+    box-shadow:
+      0 20px 46px var(--shadow),
+      0 0 0 2px rgba(255, 247, 233, 0.9);
+    overflow: hidden;
+  }
+
+  .widget::before {
+    content: "";
+    position: absolute;
+    inset: -30%;
+    background:
+      radial-gradient(circle at 10% -10%, rgba(255,255,255,0.7), transparent 60%),
+      radial-gradient(circle at 90% 0%, rgba(222,184,135,0.45), transparent 60%);
+    opacity: 0.8;
+    pointer-events: none;
+  }
+
+  .inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .7rem;
+    margin-bottom: .75rem;
+  }
+
+  .title-wrap {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+  }
+
+  .book-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #c48d4c, #8b5a2b);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 10px 20px rgba(102, 68, 37, 0.7);
+    border: 1px solid rgba(69, 40, 18, 0.85);
+    color: #fdf6ec;
+    font-size: 1.35rem;
+  }
+
+  .title {
+    font-size: .92rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #7c4a15;
+  }
+
+  .badge {
+    padding: .3rem .7rem;
+    border-radius: 999px;
+    background: #f4e0c3;
+    border: 1px solid #d2af7b;
+    color: var(--ink-soft);
+    font-size: .7rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .subtitle {
+    font-size: .8rem;
+    color: var(--ink-soft);
+    margin-bottom: .4rem;
+  }
+
+  .card {
+    margin-top: .35rem;
+    background: var(--card-bg);
+    border-radius: 18px;
+    border: 1px solid var(--card-edge);
+    padding: .95rem .9rem 1rem;
+    position: relative;
+    min-height: 96px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.7);
+  }
+
+  .card::before,
+  .card::after {
+    content: "";
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(188, 155, 113, 0.4), transparent);
+  }
+
+  .card::before { top: 8px; }
+  .card::after { bottom: 8px; }
+
+  .affirmation {
+    font-size: 1rem;
+    line-height: 1.55;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity .28s ease, transform .28s ease;
+    padding: .15rem .35rem;
+  }
+
+  .affirmation.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .button-bar {
+    margin-top: .7rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  button {
+    border-radius: 999px;
+    border: 1px solid #c7924f;
+    padding: .45rem .95rem;
+    font-size: .8rem;
+    font-weight: 700;
+    cursor: pointer;
+    background: linear-gradient(135deg, #f3c68a, #c78232);
+    color: #3b2410;
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    box-shadow: 0 12px 22px rgba(120, 76, 32, 0.75);
+    transition: transform .08s ease, box-shadow .12s ease, filter .1s ease;
+  }
+
+  button:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.03);
+  }
+
+  button:active {
+    transform: translateY(1px) scale(.985);
+    box-shadow: 0 7px 13px rgba(120, 76, 32, 0.7);
+  }
+
+  .cite {
+    margin-top: .65rem;
+    font-size: .7rem;
+    color: var(--ink-soft);
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  @media (max-width: 520px) {
+    .header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .badge {
+      align-self: flex-start;
+    }
+    button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="desk-grain"></div>
+
+<div class="widget">
+  <div class="inner">
+    <div class="header">
+      <div class="title-wrap">
+        <div class="book-icon">📚</div>
+        <div class="title">Scholarly Abundance Deck</div>
+      </div>
+      <div class="badge">straight-A & thriving</div>
+    </div>
+
+    <div class="subtitle">
+      Click to turn the next “page” of your story: straight-A focus, big challenges, and a life rich in success, purpose, and abundance.
+    </div>
+
+    <div class="card">
+      <div id="affirmationText" class="affirmation"></div>
+    </div>
+
+    <div class="button-bar">
+      <button id="nextPageBtn">📖 New page</button>
+    </div>
+
+    <div class="cite">
+      Original affirmations for academic excellence, resilience, abundance,<br/>
+      and a grounded, beautiful, successful life.
+    </div>
+  </div>
+</div>
+
+<script>
+const AFFIRMATIONS = [
+  "I am a focused student who learns deeply and remembers what matters.",
+  "I am a disciplined student who turns challenging material into clear understanding.",
+  "I am a curious student who shows up prepared and engaged in every class.",
+  "I am a well-organized student who balances ambition with rest and self-care.",
+  "I am a confident student who handles exams with calm and clarity.",
+  "I am a resilient student who takes smart, sustainable steps toward mastery.",
+  "I am a brilliant student who uses mistakes as data, not as a verdict on worth.",
+  "I am a capable student who asks for help when it supports their success.",
+  "I am a strategic student who finds joy in understanding new ideas.",
+  "I am a creative student who knows how to focus, even when it’s hard.",
+  "I study in ways that are efficient, sustainable, and kind to my nervous system.",
+  "I retain information easily because I learn with curiosity and intention.",
+  "I create study routines that work for my unique brain and rhythms.",
+  "I am becoming the kind of student who consistently earns top grades.",
+  "I handle deadlines with planning, focus, and steady effort.",
+  "I break big tasks into small doable pieces and move through them.",
+  "I trust my ability to understand even the most difficult topics.",
+  "I deserve the opportunities that come from academic excellence.",
+  "I am proud of the way I am learning to show up for my goals.",
+  "Every week, I am becoming more effective and confident in my studies.",
+  "I give myself permission to be a high-achieving student without burning out.",
+  "I honor both my intellectual gifts and my limits.",
+  "I can be a straight-A student and still prioritize my mental health.",
+  "I am allowed to be proud of my effort, not just my results.",
+  "I celebrate each small step I take toward academic mastery.",
+  "I am building study habits that will support me for a lifetime.",
+  "I bring focus and presence to each study session.",
+  "I am capable of mastering material that once felt impossible.",
+  "My grades are rising as I align my actions with my intentions.",
+  "I am worthy of scholarships, opportunities, and recognition.",
+  "I am capable of handling hard challenges one step at a time.",
+  "I can do hard things without abandoning myself.",
+  "Challenges grow my skills, resilience, and faith in myself.",
+  "When things feel hard, I slow down, breathe, and keep going.",
+  "I am stronger, wiser, and more capable than I used to believe.",
+  "Setbacks are feedback, not final verdicts.",
+  "I give myself permission to try, adjust, and try again.",
+  "I can feel overwhelmed and still take one small step forward.",
+  "I remember all the hard things I have already survived and overcome.",
+  "I am proud of the way I continue to show up for my life.",
+  "I allow myself to learn at my own pace, even through difficulty.",
+  "I can break any big goal into small, manageable pieces.",
+  "I do not have to be perfect to make meaningful progress.",
+  "I am allowed to rest and still be a determined person.",
+  "I trust myself to figure things out over time.",
+  "I am resourceful and can find solutions and support.",
+  "I can ask for help without seeing myself as weak.",
+  "I am safe enough now to try new, challenging things.",
+  "Hard moments are chapters, not the whole story.",
+  "I keep moving forward, even if today’s steps are tiny.",
+  "I am learning the skills that will support long-term financial stability.",
+  "I am worthy of wealth that is ethical, abundant, and steady.",
+  "Money is a tool I can learn to manage with wisdom and ease.",
+  "I am becoming someone who saves, invests, and spends with intention.",
+  "I attract opportunities that support my financial growth.",
+  "I am allowed to want comfort, security, and abundance.",
+  "I welcome work that pays me fairly for my skills and energy.",
+  "I can learn any money skills I did not get taught as a child.",
+  "I deserve to feel safe when I look at my bank accounts.",
+  "I am creating a life where my bills are paid and my needs are met.",
+  "I invite in multiple streams of income over time.",
+  "I am allowed to become the first in my family to experience financial ease.",
+  "I trust myself to handle increasing levels of abundance.",
+  "I can be generous and still keep enough for myself.",
+  "I am worthy of savings, investments, and future security.",
+  "I am building habits that support long-term wealth and stability.",
+  "I give myself permission to earn excellent money doing work I enjoy.",
+  "I am learning to believe that financial stability is possible for me.",
+  "I release shame around money and replace it with curiosity and skill.",
+  "I am open to creative, aligned ways of increasing my income.",
+  "I am creating a career that feels meaningful and aligned with who I am.",
+  "I am worthy of work that feels both fulfilling and sustainable.",
+  "I am allowed to pursue a path that excites and inspires me.",
+  "I am capable of becoming an expert in the fields that interest me.",
+  "I trust that my interests and talents can turn into a beautiful career.",
+  "I am building a professional life that honors my values.",
+  "I am allowed to change direction when I learn more about myself.",
+  "I welcome mentors, allies, and collaborators into my life.",
+  "I am becoming someone who makes a positive impact through my work.",
+  "My curiosity leads me toward opportunities that fit me well.",
+  "I am allowed to want prestige, stability, and joy all together.",
+  "I am worthy of being well-paid for work that feels meaningful.",
+  "I trust that my path will become clearer as I keep moving.",
+  "I am building a body of work that I will be proud of.",
+  "I am allowed to take up space in rooms where important decisions are made.",
+  "I am capable of learning any skills my dream career requires.",
+  "I am becoming the kind of person who follows through on their goals.",
+  "I invite in projects that stretch and delight me.",
+  "My career can grow in ways that support my nervous system and my dreams.",
+  "I trust that the right opportunities will meet my prepared and willing self.",
+  "I am creating a life that feels beautiful from the inside.",
+  "I am worthy of a daily life that feels peaceful and nourishing.",
+  "I allow joy, beauty, and rest to be part of my success story.",
+  "I am allowed to design routines that make me feel cared for.",
+  "I am capable of building a home that feels safe and inspiring.",
+  "I invite friendships that are encouraging, honest, and kind.",
+  "I am building a life I don’t need to escape from.",
+  "I allow myself to enjoy what I have already created.",
+  "I am worthy of trips, experiences, and memories that light me up.",
+  "I trust that I can balance ambition with pleasure and play.",
+  "I am allowed to decorate my life in ways that make me happy.",
+  "I am learning to savor the present while building my future.",
+  "I am grateful for the small, steady ways my life is improving.",
+  "I am allowed to feel proud of the life I am building.",
+  "I welcome relationships, work, and routines that support my whole self.",
+  "I am becoming someone who feels safe, grounded, and satisfied with life.",
+  "I trust that my future holds more joy than my past.",
+  "I am planting seeds now for a beautiful and stable future.",
+  "I am allowed to choose environments where I can truly thrive.",
+  "I am building a life that honors my mind, body, and spirit.",
+  "I am becoming someone who is capable of earning straight A’s through consistent effort.",
+  "I am becoming someone who is capable of understanding even the most complex concepts.",
+  "I am becoming someone who is capable of staying calm and focused during exams.",
+  "I am becoming someone who is capable of managing my time with clarity and intention.",
+  "I am becoming someone who is capable of finishing assignments ahead of deadlines.",
+  "I am becoming someone who is capable of turning study plans into real results.",
+  "I am becoming someone who is capable of showing up as my best academic self.",
+  "I am becoming someone who is capable of keeping my notes and materials organized.",
+  "I am becoming someone who is capable of participating confidently in class discussions.",
+  "I am becoming someone who is capable of taking excellent, clear, and useful notes.",
+  "I am becoming someone who is capable of studying in a way that actually works for me.",
+  "I am becoming someone who is capable of balancing school, rest, and joy in a healthy way.",
+  "I am becoming someone who is capable of following through on my study commitments.",
+  "I am becoming someone who is capable of building the GPA I dream of.",
+  "I am becoming someone who is capable of feeling proud of my academic record.",
+  "I trust myself to keep growing toward earning straight A’s through consistent effort.",
+  "I trust myself to keep growing toward understanding even the most complex concepts.",
+  "I trust myself to keep growing toward staying calm and focused during exams.",
+  "I trust myself to keep growing toward managing my time with clarity and intention.",
+  "I trust myself to keep growing toward finishing assignments ahead of deadlines.",
+  "I trust myself to keep growing toward turning study plans into real results.",
+  "I trust myself to keep growing toward showing up as my best academic self.",
+  "I trust myself to keep growing toward keeping my notes and materials organized.",
+  "I trust myself to keep growing toward participating confidently in class discussions.",
+  "I trust myself to keep growing toward taking excellent, clear, and useful notes.",
+  "I trust myself to keep growing toward studying in a way that actually works for me.",
+  "I trust myself to keep growing toward balancing school, rest, and joy in a healthy way.",
+  "I trust myself to keep growing toward following through on my study commitments.",
+  "I trust myself to keep growing toward building the GPA I dream of.",
+  "I trust myself to keep growing toward feeling proud of my academic record.",
+  "Every week, I take aligned action toward earning straight A’s through consistent effort.",
+  "Every week, I take aligned action toward understanding even the most complex concepts.",
+  "Every week, I take aligned action toward staying calm and focused during exams.",
+  "Every week, I take aligned action toward managing my time with clarity and intention.",
+  "Every week, I take aligned action toward finishing assignments ahead of deadlines.",
+  "Every week, I take aligned action toward turning study plans into real results.",
+  "Every week, I take aligned action toward showing up as my best academic self.",
+  "Every week, I take aligned action toward keeping my notes and materials organized.",
+  "Every week, I take aligned action toward participating confidently in class discussions.",
+  "Every week, I take aligned action toward taking excellent, clear, and useful notes.",
+  "Every week, I take aligned action toward studying in a way that actually works for me.",
+  "Every week, I take aligned action toward balancing school, rest, and joy in a healthy way.",
+  "Every week, I take aligned action toward following through on my study commitments.",
+  "Every week, I take aligned action toward building the GPA I dream of.",
+  "Every week, I take aligned action toward feeling proud of my academic record.",
+  "I am calling in long-term financial ease and stability, one decision at a time.",
+  "I am calling in a savings account that makes me feel safe, one decision at a time.",
+  "I am calling in an income that more than covers my needs, one decision at a time.",
+  "I am calling in work that feels meaningful and pays me well, one decision at a time.",
+  "I am calling in a career path that keeps expanding in beautiful ways, one decision at a time.",
+  "I am calling in living spaces that feel peaceful and nurturing, one decision at a time.",
+  "I am calling in travel, experiences, and memories that enrich my life, one decision at a time.",
+  "I am calling in connections with people who support my success, one decision at a time.",
+  "I am calling in systems that keep my money organized and intentional, one decision at a time.",
+  "I am calling in a future where I feel genuinely secure, one decision at a time.",
+  "I am calling in daily routines that reflect abundance and care, one decision at a time.",
+  "I am calling in the ability to give generously without harming myself, one decision at a time.",
+  "I am calling in creative ideas that generate aligned income, one decision at a time.",
+  "I am calling in a calm, confident relationship with money, one decision at a time.",
+  "I am calling in a life that feels rich in both time and resources, one decision at a time.",
+  "I am worthy of long-term financial ease and stability, and I am preparing myself to receive it.",
+  "I am worthy of a savings account that makes me feel safe, and I am preparing myself to receive it.",
+  "I am worthy of an income that more than covers my needs, and I am preparing myself to receive it.",
+  "I am worthy of work that feels meaningful and pays me well, and I am preparing myself to receive it.",
+  "I am worthy of a career path that keeps expanding in beautiful ways, and I am preparing myself to receive it.",
+  "I am worthy of living spaces that feel peaceful and nurturing, and I am preparing myself to receive them.",
+  "I am worthy of travel, experiences, and memories that enrich my life, and I am preparing myself to receive them.",
+  "I am worthy of connections with people who support my success, and I am preparing myself to receive them.",
+  "I am worthy of systems that keep my money organized and intentional, and I am preparing myself to build them.",
+  "I am worthy of a future where I feel genuinely secure, and I am preparing myself to receive it.",
+  "I am worthy of daily routines that reflect abundance and care, and I am preparing myself to live them.",
+  "I am worthy of the ability to give generously without harming myself, and I am preparing myself to embody that.",
+  "I am worthy of creative ideas that generate aligned income, and I am preparing myself to follow them.",
+  "I am worthy of a calm, confident relationship with money, and I am preparing myself to cultivate it.",
+  "I am worthy of a life that feels rich in both time and resources, and I am preparing myself to receive it.",
+  "My mindset, habits, and actions are aligning with long-term financial ease and stability.",
+  "My mindset, habits, and actions are aligning with a savings account that makes me feel safe.",
+  "My mindset, habits, and actions are aligning with an income that more than covers my needs.",
+  "My mindset, habits, and actions are aligning with work that feels meaningful and pays me well.",
+  "My mindset, habits, and actions are aligning with a career path that keeps expanding in beautiful ways.",
+  "My mindset, habits, and actions are aligning with living spaces that feel peaceful and nurturing.",
+  "My mindset, habits, and actions are aligning with travel, experiences, and memories that enrich my life.",
+  "My mindset, habits, and actions are aligning with connections with people who support my success.",
+  "My mindset, habits, and actions are aligning with systems that keep my money organized and intentional.",
+  "My mindset, habits, and actions are aligning with a future where I feel genuinely secure.",
+  "My mindset, habits, and actions are aligning with daily routines that reflect abundance and care.",
+  "My mindset, habits, and actions are aligning with the ability to give generously without harming myself.",
+  "My mindset, habits, and actions are aligning with creative ideas that generate aligned income.",
+  "My mindset, habits, and actions are aligning with a calm, confident relationship with money.",
+  "My mindset, habits, and actions are aligning with a life that feels rich in both time and resources."
+];
+
+const textEl = document.getElementById("affirmationText");
+const buttonEl = document.getElementById("nextPageBtn");
+
+let deck = [];
+let index = 0;
+
+function shuffleDeck() {
+  deck = [...AFFIRMATIONS];
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  index = 0;
+}
+
+function showNext() {
+  if (!deck.length) {
+    shuffleDeck();
+  }
+
+  if (index >= deck.length) {
+    shuffleDeck();
+  }
+
+  const text = deck[index];
+  index++;
+
+  textEl.classList.remove("show");
+  setTimeout(() => {
+    textEl.textContent = text;
+    textEl.classList.add("show");
+  }, 20);
+}
+
+buttonEl.addEventListener("click", showNext);
+
+// Initial prompt
+textEl.textContent = "Click “New page” to read the next affirmation in your straight-A, abundant, meaningful-life story. 📖";
+textEl.classList.add("show");
+
+// Prepare first shuffled deck (no auto-advance)
+shuffleDeck();
+</script>
+
+</body>
+</html>
